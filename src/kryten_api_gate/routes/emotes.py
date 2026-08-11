@@ -13,13 +13,11 @@ router = APIRouter(dependencies=[Depends(verify_api_key)])
 
 class UpdateEmoteRequest(BaseModel):
     image: str
-    source: str = "imgur"
 
 
 class EmoteImportItem(BaseModel):
     name: str
     image: str
-    source: str = "imgur"
 
 
 class BulkImportRequest(BaseModel):
@@ -41,7 +39,7 @@ async def import_emotes(
     client: KrytenClient = Depends(get_client),
     config: Config = Depends(get_config),
 ) -> dict:
-    emote_dicts = [e.model_dump() for e in body.emotes]
+    emote_dicts = [{"name": e.name, "image": e.image} for e in body.emotes]
     message_ids = await client.import_emotes(
         config.channel, emote_dicts, domain=config.domain
     )
@@ -56,7 +54,7 @@ async def update_emote(
     config: Config = Depends(get_config),
 ) -> dict:
     msg_id = await client.update_emote(
-        config.channel, name, body.image, body.source, domain=config.domain
+        config.channel, name, body.image, domain=config.domain
     )
     return {"message_id": msg_id}
 
