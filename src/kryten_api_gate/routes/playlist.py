@@ -46,7 +46,9 @@ async def add_media(
     # Outer envelope: {service, command, success, data}. success=False means the
     # Robot threw an exception (sender/connector unavailable, etc.).
     if not result.get("success"):
-        raise HTTPException(status_code=502, detail=result.get("error", "Robot command failed"))
+        raise HTTPException(
+            status_code=502, detail=result.get("error", "Robot command failed")
+        )
     # Inner data: {success, uid}. success=False means add_video returned False
     # (e.g. CyTube not connected) or CyTube rejected the media (queueFail).
     data = result.get("data", {})
@@ -55,8 +57,12 @@ async def add_media(
         # Surface it as 422 so callers can distinguish a media rejection from
         # an internal failure and refund/notify accordingly.
         if data.get("queue_fail"):
-            raise HTTPException(status_code=422, detail=data.get("error", "Queue rejected by CyTube"))
-        raise HTTPException(status_code=500, detail=data.get("error", "Failed to add video"))
+            raise HTTPException(
+                status_code=422, detail=data.get("error", "Queue rejected by CyTube")
+            )
+        raise HTTPException(
+            status_code=500, detail=data.get("error", "Failed to add video")
+        )
     return {"success": True, "uid": data.get("uid")}
 
 
@@ -118,5 +124,7 @@ async def set_temp(
     client: KrytenClient = Depends(get_client),
     config: Config = Depends(get_config),
 ) -> dict:
-    msg_id = await client.set_temp(config.channel, uid, body.is_temp, domain=config.domain)
+    msg_id = await client.set_temp(
+        config.channel, uid, body.is_temp, domain=config.domain
+    )
     return {"message_id": msg_id}

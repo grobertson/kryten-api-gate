@@ -28,6 +28,7 @@ system_router = APIRouter(dependencies=_auth)
 
 # ── helper ─────────────────────────────────────────────────────────────────────
 
+
 async def _call(client: KrytenClient, payload: dict) -> dict:
     """Send a request to kryten-moderator and return the `data` dict.
 
@@ -38,7 +39,9 @@ async def _call(client: KrytenClient, payload: dict) -> dict:
         HTTPException 500 — any other moderator-side error.
     """
     try:
-        response = await client.nats_request(NATS_SUBJECT, payload, timeout=NATS_TIMEOUT)
+        response = await client.nats_request(
+            NATS_SUBJECT, payload, timeout=NATS_TIMEOUT
+        )
     except TimeoutError as exc:
         raise HTTPException(
             status_code=503, detail="Moderator service unavailable (timeout)"
@@ -58,6 +61,7 @@ async def _call(client: KrytenClient, payload: dict) -> dict:
 
 # ── request bodies ─────────────────────────────────────────────────────────────
 
+
 class EntryAddRequest(BaseModel):
     username: str
     action: Literal["ban", "smute", "mute"]
@@ -76,6 +80,7 @@ class PatternAddRequest(BaseModel):
 
 
 # ── channel-scoped routes ──────────────────────────────────────────────────────
+
 
 @channels_router.get("/{channel}/moderation", tags=["moderator"])
 async def list_moderation_entries(
@@ -139,7 +144,11 @@ async def remove_moderation_entry(
     client: KrytenClient = Depends(get_client),
 ) -> dict:
     """Remove a user from the moderation list."""
-    payload: dict = {"command": "entry.remove", "channel": channel, "username": username}
+    payload: dict = {
+        "command": "entry.remove",
+        "channel": channel,
+        "username": username,
+    }
     if domain is not None:
         payload["domain"] = domain
     return await _call(client, payload)
@@ -189,7 +198,11 @@ async def remove_pattern(
     client: KrytenClient = Depends(get_client),
 ) -> dict:
     """Remove a registered banned username pattern."""
-    payload: dict = {"command": "pattern.remove", "channel": channel, "pattern": pattern}
+    payload: dict = {
+        "command": "pattern.remove",
+        "channel": channel,
+        "pattern": pattern,
+    }
     if domain is not None:
         payload["domain"] = domain
     return await _call(client, payload)
@@ -212,6 +225,7 @@ async def list_recent_users(
 
 
 # ── moderator system routes ────────────────────────────────────────────────────
+
 
 @system_router.get("/ping", tags=["moderator"])
 async def moderator_ping(client: KrytenClient = Depends(get_client)) -> dict:

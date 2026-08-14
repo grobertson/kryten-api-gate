@@ -20,6 +20,9 @@
 		},
 		{
 			"path": "../../cmsutils"
+		},
+		{
+			"path": "../kryten-moderator"
 		}
 	]
 }

@@ -1,8 +1,9 @@
 """Shared fixtures for kryten-api-gate tests."""
 
+from unittest.mock import AsyncMock
+
 import pytest
 from fastapi.testclient import TestClient
-from unittest.mock import AsyncMock, MagicMock
 
 from kryten_api_gate.app import create_app
 from kryten_api_gate.config import Config

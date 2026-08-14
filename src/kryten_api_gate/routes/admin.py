@@ -76,7 +76,9 @@ async def set_channel_css(
     client: KrytenClient = Depends(get_client),
     config: Config = Depends(get_config),
 ) -> dict:
-    msg_id = await client.set_channel_css(config.channel, body.css, domain=config.domain)
+    msg_id = await client.set_channel_css(
+        config.channel, body.css, domain=config.domain
+    )
     return {"message_id": msg_id}
 
 
@@ -110,7 +112,9 @@ async def get_options(
     client: KrytenClient = Depends(get_client),
     config: Config = Depends(get_config),
 ) -> dict:
-    options = await client.get_state_channel_options(config.channel, domain=config.domain)
+    options = await client.get_state_channel_options(
+        config.channel, domain=config.domain
+    )
     return {"options": options}
 
 
@@ -120,7 +124,9 @@ async def set_options(
     client: KrytenClient = Depends(get_client),
     config: Config = Depends(get_config),
 ) -> dict:
-    msg_id = await client.set_options(config.channel, body.options, domain=config.domain)
+    msg_id = await client.set_options(
+        config.channel, body.options, domain=config.domain
+    )
     return {"message_id": msg_id}
 
 

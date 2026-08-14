@@ -12,7 +12,9 @@ async def get_client(request: Request) -> KrytenClient:
     try:
         return request.app.state.client
     except AttributeError as exc:
-        raise HTTPException(status_code=503, detail=f"Service not ready: {exc}") from exc
+        raise HTTPException(
+            status_code=503, detail=f"Service not ready: {exc}"
+        ) from exc
 
 
 async def get_config(request: Request) -> Config:

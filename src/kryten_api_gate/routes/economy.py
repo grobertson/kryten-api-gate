@@ -1,5 +1,7 @@
 """Economy proxy routes — forwards to kryten-economy via NATS."""
 
+import asyncio
+import logging
 from fastapi import APIRouter, Depends, HTTPException, Query
 from kryten import KrytenClient
 from pydantic import BaseModel
@@ -9,16 +11,49 @@ from ..config import Config
 from ..deps import get_client, get_config
 
 router = APIRouter(dependencies=[Depends(verify_api_key)])
+logger = logging.getLogger(__name__)
 
 
 def _unwrap(result: dict) -> dict:
     """Unwrap NATS economy response envelope, raising HTTP 502 on failure."""
     if not result.get("success"):
-        raise HTTPException(status_code=502, detail=result.get("error", "economy error"))
+        raise HTTPException(
+            status_code=502, detail=result.get("error", "economy error")
+        )
     return result.get("data", {})
 
 
+async def _economy_request(
+    client: KrytenClient, channel: str, command: str, payload: dict
+) -> dict:
+    """Wrapper for economy_request with timeout/error handling.
+    
+    Converts NATS timeouts and connection errors to HTTP 504 Gateway Timeout
+    instead of letting them bubble up as 500 Internal Server Error.
+    HTTPException from _unwrap is allowed to pass through unchanged.
+    """
+    try:
+        result = await client.economy_request(channel, command, payload)
+        return _unwrap(result)
+    except HTTPException:
+        # Let economy business logic errors pass through unchanged
+        raise
+    except asyncio.TimeoutError as exc:
+        raise HTTPException(
+            status_code=504,
+            detail="economy service request timed out"
+        ) from exc
+    except Exception as exc:
+        # Log the actual exception for debugging
+        logger.error("Economy NATS request failed: %s: %s", type(exc).__name__, exc)
+        raise HTTPException(
+            status_code=502,
+            detail=f"economy service unavailable: {type(exc).__name__}"
+        ) from exc
+
+
 # ── Phase 1: Balance display ───────────────────────────────────
+
 
 @router.get("/balance/{username}")
 async def get_balance(
@@ -26,10 +61,9 @@ async def get_balance(
     client: KrytenClient = Depends(get_client),
     config: Config = Depends(get_config),
 ) -> dict:
-    result = await client.economy_request(
-        config.channel, "balance.get", {"username": username}
+    return await _economy_request(
+        client, config.channel, "balance.get", {"username": username}
     )
-    return _unwrap(result)
 
 
 @router.get("/transactions/{username}")
@@ -40,15 +74,16 @@ async def get_transactions(
     client: KrytenClient = Depends(get_client),
     config: Config = Depends(get_config),
 ) -> dict:
-    result = await client.economy_request(
+    return await _economy_request(
+        client,
         config.channel,
         "transactions.list",
         {"username": username, "limit": limit, "offset": offset},
     )
-    return _unwrap(result)
 
 
 # ── Account summary & vanity items ─────────────────────────────
+
 
 @router.get("/account/{username}")
 async def get_account_summary(
@@ -57,13 +92,13 @@ async def get_account_summary(
     config: Config = Depends(get_config),
 ) -> dict:
     """Full user-facing account snapshot: balance, rank progression, perks, vanity."""
-    result = await client.economy_request(
-        config.channel, "account.summary", {"username": username}
+    return await _economy_request(
+        client, config.channel, "account.summary", {"username": username}
     )
-    return _unwrap(result)
 
 
 # ── Race view (web spectator feed) ─────────────────────────────
+
 
 @router.get("/race")
 async def get_race_state(
@@ -76,8 +111,7 @@ async def get_race_state(
     ``{"active": bool, "frame": {...}|None}`` — the live race frame while one is
     running, the final result for a short window after it finishes, else inactive.
     """
-    result = await client.economy_request(config.channel, "race.state", {})
-    return _unwrap(result)
+    return await _economy_request(client, config.channel, "race.state", {})
 
 
 class VanityGreetingRequest(BaseModel):
@@ -92,10 +126,9 @@ async def set_vanity_greeting(
     config: Config = Depends(get_config),
 ) -> dict:
     """Purchase/update the user's custom greeting."""
-    result = await client.economy_request(
-        config.channel, "vanity.set_greeting", body.model_dump()
+    return await _economy_request(
+        client, config.channel, "vanity.set_greeting", body.model_dump()
     )
-    return _unwrap(result)
 
 
 class VanityColorRequest(BaseModel):
@@ -110,10 +143,9 @@ async def set_vanity_color(
     config: Config = Depends(get_config),
 ) -> dict:
     """Purchase/update the user's custom chat color (6-digit hex)."""
-    result = await client.economy_request(
-        config.channel, "vanity.set_color", body.model_dump()
+    return await _economy_request(
+        client, config.channel, "vanity.set_color", body.model_dump()
     )
-    return _unwrap(result)
 
 
 class VanityShoutoutRequest(BaseModel):
@@ -128,13 +160,13 @@ async def set_vanity_shoutout(
     config: Config = Depends(get_config),
 ) -> dict:
     """Purchase a shoutout — bot posts the user's message to public chat."""
-    result = await client.economy_request(
-        config.channel, "vanity.shoutout", body.model_dump()
+    return await _economy_request(
+        client, config.channel, "vanity.shoutout", body.model_dump()
     )
-    return _unwrap(result)
 
 
 # ── Phase 2: Queue spending ────────────────────────────────────
+
 
 class QueuePreviewRequest(BaseModel):
     username: str
@@ -148,10 +180,9 @@ async def queue_preview(
     client: KrytenClient = Depends(get_client),
     config: Config = Depends(get_config),
 ) -> dict:
-    result = await client.economy_request(
-        config.channel, "spending.queue_preview", body.model_dump()
+    return await _economy_request(
+        client, config.channel, "spending.queue_preview", body.model_dump()
     )
-    return _unwrap(result)
 
 
 class QueueSpendRequest(BaseModel):
@@ -167,10 +198,9 @@ async def queue_spend(
     client: KrytenClient = Depends(get_client),
     config: Config = Depends(get_config),
 ) -> dict:
-    result = await client.economy_request(
-        config.channel, "spending.queue", body.model_dump()
+    return await _economy_request(
+        client, config.channel, "spending.queue", body.model_dump()
     )
-    return _unwrap(result)
 
 
 class QueueRefundRequest(BaseModel):
@@ -185,7 +215,6 @@ async def queue_refund(
     client: KrytenClient = Depends(get_client),
     config: Config = Depends(get_config),
 ) -> dict:
-    result = await client.economy_request(
-        config.channel, "spending.queue_refund", body.model_dump()
+    return await _economy_request(
+        client, config.channel, "spending.queue_refund", body.model_dump()
     )
-    return _unwrap(result)

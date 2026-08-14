@@ -498,7 +498,7 @@ wheels = [
 
 [[package]]
 name = "kryten-api-gate"
-version = "0.3.6"
+version = "0.8.4"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
@@ -522,7 +522,7 @@ requires-dist = [
     { name = "black", marker = "extra == 'dev'", specifier = ">=24.0" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
-    { name = "kryten-py", specifier = ">=0.16.0" },
+    { name = "kryten-py", specifier = ">=0.17.3" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10" },
     { name = "pydantic", specifier = ">=2.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0" },
@@ -534,7 +534,7 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "kryten-py"
-version = "0.16.1"
+version = "0.17.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -542,9 +542,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/7c/1b/b88bd70805105145f50860efb8a868d3d64b25309e1a118b97e824ad95eb/kryten_py-0.16.1.tar.gz", hash = "sha256:741f696a4e719ccf05e4008599158be7676c3fbed6fcf223e82ddbdc736dcc28", size = 213061, upload-time = "2026-05-30T22:56:18.927Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d7/da/1ba398f511949f962609eb73e54c55a27fa31e24617a33953d08737b0420/kryten_py-0.17.3.tar.gz", hash = "sha256:2d4af63f989b155aae498ca1c8dea458a92e8f5b622f45e08d416a430a0739bb", size = 230454, upload-time = "2026-08-04T21:16:59.489Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/65/a7/853727383f56db34a8b692065efa84a90edaf6f2025e53fea0b02fad2acf/kryten_py-0.16.1-py3-none-any.whl", hash = "sha256:7377705b97cfe86d4b1d280f97ecd53d71a48680f2d4a69d9a98ae075c0eff70", size = 53228, upload-time = "2026-05-30T22:56:17.698Z" },
+    { url = "https://files.pythonhosted.org/packages/af/b7/31d7db445aef7f564db3b6ea0e9478ec411b7730f36c4f435472c25f3bbc/kryten_py-0.17.3-py3-none-any.whl", hash = "sha256:678a7ad9ffba557a1aa48a41374384d550ef80017e3cd199b90707923260d2c0", size = 53949, upload-time = "2026-08-04T21:16:57.769Z" },
 ]
 
 [[package]]

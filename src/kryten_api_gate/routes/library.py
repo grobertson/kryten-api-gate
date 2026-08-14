@@ -29,5 +29,7 @@ async def delete_from_library(
     client: KrytenClient = Depends(get_client),
     config: Config = Depends(get_config),
 ) -> dict:
-    msg_id = await client.delete_from_library(config.channel, media_id, domain=config.domain)
+    msg_id = await client.delete_from_library(
+        config.channel, media_id, domain=config.domain
+    )
     return {"message_id": msg_id}

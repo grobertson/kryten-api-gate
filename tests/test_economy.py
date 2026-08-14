@@ -2,11 +2,10 @@
 
 from unittest.mock import AsyncMock
 
-import pytest
 from fastapi.testclient import TestClient
 
-
 # ── GET /economy/balance/{username} ──────────────────────────────────────────
+
 
 def test_get_balance_success(client: TestClient, mock_client: AsyncMock) -> None:
     """_unwrap extracts data; 200 response with balance fields."""
@@ -34,7 +33,10 @@ def test_get_balance_economy_error(client: TestClient, mock_client: AsyncMock) -
 
 # ── GET /economy/transactions/{username} ─────────────────────────────────────
 
-def test_get_transactions_pagination(client: TestClient, mock_client: AsyncMock) -> None:
+
+def test_get_transactions_pagination(
+    client: TestClient, mock_client: AsyncMock
+) -> None:
     """limit and offset query params are forwarded in the economy request payload."""
     mock_client.economy_request.return_value = {
         "success": True,
@@ -51,6 +53,7 @@ def test_get_transactions_pagination(client: TestClient, mock_client: AsyncMock)
 
 
 # ── POST /economy/queue-preview ──────────────────────────────────────────────
+
 
 def test_queue_preview_proxied(client: TestClient, mock_client: AsyncMock) -> None:
     """Request body forwarded flat (not nested under 'payload')."""
@@ -70,6 +73,7 @@ def test_queue_preview_proxied(client: TestClient, mock_client: AsyncMock) -> No
 
 
 # ── POST /economy/queue-spend ─────────────────────────────────────────────────
+
 
 def test_queue_spend_proxied(client: TestClient, mock_client: AsyncMock) -> None:
     """request_id is included in forwarded payload."""
@@ -94,6 +98,7 @@ def test_queue_spend_proxied(client: TestClient, mock_client: AsyncMock) -> None
 
 # ── POST /economy/queue-refund ────────────────────────────────────────────────
 
+
 def test_queue_refund_proxied(client: TestClient, mock_client: AsyncMock) -> None:
     """reason is included in forwarded payload."""
     mock_client.economy_request.return_value = {
@@ -111,6 +116,7 @@ def test_queue_refund_proxied(client: TestClient, mock_client: AsyncMock) -> Non
 
 
 # ── POST /economy/vanity/shoutout ────────────────────────────────────────────
+
 
 def test_vanity_shoutout_proxied(client: TestClient, mock_client: AsyncMock) -> None:
     """Shoutout body is forwarded flat to the vanity.shoutout command."""
@@ -136,7 +142,9 @@ def test_vanity_shoutout_proxied(client: TestClient, mock_client: AsyncMock) -> 
     assert payload["value"] == "go watch"
 
 
-def test_vanity_shoutout_economy_error(client: TestClient, mock_client: AsyncMock) -> None:
+def test_vanity_shoutout_economy_error(
+    client: TestClient, mock_client: AsyncMock
+) -> None:
     """Cooldown / funding errors from economy surface as HTTP 502."""
     mock_client.economy_request.return_value = {
         "success": False,
@@ -151,6 +159,7 @@ def test_vanity_shoutout_economy_error(client: TestClient, mock_client: AsyncMoc
 
 
 # ── GET /economy/race ────────────────────────────────────────────────────────
+
 
 def test_get_race_state_active(client: TestClient, mock_client: AsyncMock) -> None:
     """Proxies race.state and returns the live frame for the gate's channel."""
@@ -182,7 +191,9 @@ def test_get_race_state_idle(client: TestClient, mock_client: AsyncMock) -> None
     assert resp.json() == {"active": False, "frame": None}
 
 
-def test_get_race_state_economy_error(client: TestClient, mock_client: AsyncMock) -> None:
+def test_get_race_state_economy_error(
+    client: TestClient, mock_client: AsyncMock
+) -> None:
     """An economy failure surfaces as HTTP 502."""
     mock_client.economy_request.return_value = {
         "success": False,
@@ -191,5 +202,3 @@ def test_get_race_state_economy_error(client: TestClient, mock_client: AsyncMock
     resp = client.get("/api/v1/economy/race")
     assert resp.status_code == 502
     assert "economy unavailable" in resp.json()["detail"]
-
-

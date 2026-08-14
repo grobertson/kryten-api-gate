@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.4] - 2026-08-14
+
+### Fixed
+
+- **NATS timeout and error handling in economy routes.** All economy proxy
+  endpoints now properly convert NATS timeout errors to HTTP 504 Gateway
+  Timeout instead of 500 Internal Server Error. Other NATS exceptions (e.g.
+  connection errors) now return HTTP 502 Bad Gateway with descriptive error
+  messages and are logged for debugging.
+
 ## [0.8.3] - 2026-08-11
 
 ### Changed
