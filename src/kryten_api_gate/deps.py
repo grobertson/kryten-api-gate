@@ -1,5 +1,7 @@
 """Dependency injection for kryten-api-gate routes."""
 
+from typing import cast
+
 from fastapi import HTTPException, Request
 from kryten import KrytenClient
 
@@ -19,7 +21,7 @@ async def get_client(request: Request) -> KrytenClient:
 
 async def get_config(request: Request) -> Config:
     """Get the loaded configuration."""
-    return request.app.state.config
+    return cast(Config, request.app.state.config)
 
 
 async def get_playback_cache(request: Request) -> PlaybackCache | None:

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "kryten-api-gate"
-version = "0.8.4"
+version = "0.11.0"
 description = "HTTP REST gateway for the Kryten ecosystem — exposes KrytenClient via FastAPI"
 readme = "README.md"
 license = "MIT"
@@ -13,17 +13,18 @@ authors = [
     { name = "grobertson" },
 ]
 dependencies = [
-    "kryten-py>=0.17.3",
+    "kryten-py>=0.18.1,<0.19.0",
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
     "pydantic>=2.0",
+    "httpx>=0.27",
+    "zeroconf>=0.136,<1",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0",
     "pytest-asyncio>=0.23",
-    "httpx>=0.27",
     "black>=24.0",
     "ruff>=0.4",
     "mypy>=1.10",
@@ -31,6 +32,7 @@ dev = [
 
 [project.scripts]
 kryten-api-gate = "kryten_api_gate.__main__:main"
+kryten-console-advertiser = "kryten_api_gate.console_advertiser:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/kryten_api_gate"]
@@ -45,6 +47,32 @@ select = ["E", "F", "I", "W"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
+[tool.uv.sources]
+kryten-py = { path = "../kryten-py" }
+[[tool.mypy.overrides]]
+module = ["kryten", "kryten.*"]
+ignore_missing_imports = true
+
+# These legacy proxy wrappers predate typed KrytenClient return models. Keep
+# strict checking for all new Console/auth code and narrow these two inherited
+# Any-related checks to the untyped bridge surface.
+[[tool.mypy.overrides]]
+module = [
+    "kryten_api_gate.routes.admin",
+    "kryten_api_gate.routes.chat",
+    "kryten_api_gate.routes.economy",
+    "kryten_api_gate.routes.emotes",
+    "kryten_api_gate.routes.filters",
+    "kryten_api_gate.routes.kv",
+    "kryten_api_gate.routes.library",
+    "kryten_api_gate.routes.moderator_service",
+    "kryten_api_gate.routes.playback",
+    "kryten_api_gate.routes.playlist",
+    "kryten_api_gate.routes.polls",
+    "kryten_api_gate.routes.system",
+]
+disallow_any_generics = false
+warn_return_any = false
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

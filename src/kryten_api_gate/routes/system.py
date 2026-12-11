@@ -52,13 +52,19 @@ async def ping(client: KrytenClient = Depends(get_client)) -> dict:
     return await client.ping()
 
 
-@router.post("/reload")
+@router.post(
+    "/reload",
+    openapi_extra={"x-kryten-capabilities": ["lifecycle"]},
+)
 async def reload(client: KrytenClient = Depends(get_client)) -> dict:
     result = await client.reload_config()
     return {"result": result}
 
 
-@router.post("/shutdown")
+@router.post(
+    "/shutdown",
+    openapi_extra={"x-kryten-capabilities": ["lifecycle"]},
+)
 async def shutdown(client: KrytenClient = Depends(get_client)) -> dict:
     result = await client.shutdown()
     return {"result": result}

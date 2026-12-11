@@ -8,10 +8,11 @@ import sys
 from importlib.metadata import version as pkg_version
 
 import uvicorn
+from fastapi import FastAPI
 from kryten import KrytenClient
 
 from .app import create_app
-from .config import load_config
+from .config import Config, load_config
 from .playback_cache import PlaybackCache
 
 logger = logging.getLogger("kryten_api_gate")
@@ -43,6 +44,24 @@ def setup_logging(level: str) -> None:
     )
 
 
+def build_uvicorn_config(
+    app: FastAPI, config: Config, log_level: str
+) -> uvicorn.Config:
+    """Build the one-worker server with the exact Console proxy trust list."""
+
+    return uvicorn.Config(
+        app,
+        host=config.http_host,
+        port=config.http_port,
+        # Uvicorn must receive the same explicit list used by ConsoleAuthService.
+        # An empty list intentionally disables rather than defaults to loopback.
+        forwarded_allow_ips=list(config.console_auth.trusted_proxies),
+        workers=1,
+        log_level=log_level.lower(),
+        access_log=log_level.upper() == "DEBUG",
+    )
+
+
 async def main_async() -> None:
     args = parse_args()
     config = load_config(args.config)
@@ -54,6 +73,10 @@ async def main_async() -> None:
     logger.info(f"Channel: {config.channel} @ {config.domain}")
     logger.info(f"NATS: {config.nats_url}")
     logger.info(f"HTTP: {config.http_host}:{config.http_port}")
+
+    # Validate environment-backed Console startup state before opening NATS or
+    # the HTTP listener. Its registries intentionally belong to this process.
+    app = create_app(config)
 
     # Create KrytenClient
     client_config = {
@@ -74,9 +97,7 @@ async def main_async() -> None:
     logger.info("Connected to NATS")
 
     # Create FastAPI app and inject state
-    app = create_app(config)
     app.state.client = client
-    app.state.config = config
 
     # Start live playback position cache (subscribes to NATS mediaUpdate)
     playback_cache = PlaybackCache(client, config.channel)
@@ -99,13 +120,7 @@ async def main_async() -> None:
             signal.signal(sig, lambda s, f: _signal_handler())
 
     # Run uvicorn
-    uv_config = uvicorn.Config(
-        app,
-        host=config.http_host,
-        port=config.http_port,
-        log_level=log_level.lower(),
-        access_log=log_level.upper() == "DEBUG",
-    )
+    uv_config = build_uvicorn_config(app, config, log_level)
     server = uvicorn.Server(uv_config)
 
     # Run server with shutdown monitoring

@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from kryten import KrytenClient
 from pydantic import BaseModel
@@ -27,7 +28,7 @@ async def _economy_request(
     client: KrytenClient, channel: str, command: str, payload: dict
 ) -> dict:
     """Wrapper for economy_request with timeout/error handling.
-    
+
     Converts NATS timeouts and connection errors to HTTP 504 Gateway Timeout
     instead of letting them bubble up as 500 Internal Server Error.
     HTTPException from _unwrap is allowed to pass through unchanged.
@@ -40,15 +41,13 @@ async def _economy_request(
         raise
     except asyncio.TimeoutError as exc:
         raise HTTPException(
-            status_code=504,
-            detail="economy service request timed out"
+            status_code=504, detail="economy service request timed out"
         ) from exc
     except Exception as exc:
         # Log the actual exception for debugging
         logger.error("Economy NATS request failed: %s: %s", type(exc).__name__, exc)
         raise HTTPException(
-            status_code=502,
-            detail=f"economy service unavailable: {type(exc).__name__}"
+            status_code=502, detail=f"economy service unavailable: {type(exc).__name__}"
         ) from exc
 
 

@@ -46,6 +46,24 @@ async def import_emotes(
     return {"message_ids": message_ids, "count": len(message_ids)}
 
 
+@router.post("/replace")
+async def replace_emotes(
+    body: BulkImportRequest,
+    client: KrytenClient = Depends(get_client),
+    config: Config = Depends(get_config),
+) -> dict:
+    """Replace the entire emote list in one request (safe for bulk restore).
+
+    Unlike ``/import`` (one ``updateEmote`` socket event per item, no
+    throttling), this sends the whole list as a single ``setEmotes`` command.
+    """
+    emote_dicts = [{"name": e.name, "image": e.image} for e in body.emotes]
+    message_id = await client.set_emotes(
+        config.channel, emote_dicts, domain=config.domain
+    )
+    return {"message_id": message_id, "count": len(emote_dicts)}
+
+
 @router.put("/{name}")
 async def update_emote(
     name: str,

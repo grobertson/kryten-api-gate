@@ -1,9 +1,56 @@
 # Changelog
 
+
+## [Unreleased]
+
+- Add opt-in CyTube private-message OTP authentication and signed 720-hour
+  Console sessions. Console callers receive typed live-rank authorization on
+  ordinary protected routes, with lifecycle denial, configured personality
+  bot/scope restrictions, and offline/unavailable/revoked SSE termination.
+- Add bounded OTP challenge/session stores, keyed OTP digests, atomic replay
+  and attempt protection, user/IP/global throttles, logout/restart revocation,
+  and no-store auth responses.
+- Add exact trusted-proxy validation shared by Console client-IP checks and
+  uvicorn `forwarded_allow_ips`; the zcoinbank bridge uses
+  `10.89.20.0/24`, never wildcard proxy trust.
+- Add API-key-protected `/api/v1/state/live-user/{username}` for fresh,
+  fail-closed Webqueue authorization reads.
+- Preserve legacy direct playlist-add responses while accepting the current
+  nested Robot command envelope.
+- Add opt-in version-1 Console capability metadata and a locked, host-network
+  DNS-SD advertiser companion that publishes only after a verified HTTPS probe
+  and withdraws on sustained failure or shutdown.
+- Add typed version-1 Console HTTP DTO/status fixtures, the
+  `console-api-minus-lifecycle` route policy, and strict Webqueue live-user
+  response shapes. Existing static API-key authentication is unchanged.
+- Add evidence-scoped recent and complete response prompt routes, with explicit bot-to-LLM subject bindings.
+- Add evidence-scoped redacted settings inspection and edit-scoped preview,
+  update, and source-reload routes for mapped Kryten-LLM services.
+- Add edit-scoped source-config preview/save routes with file fingerprinting
+  and explicit restart requirements.
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.11.0] - 2026-11-24
+
+### Added
+
+- Added scoped relationship history, memory lifecycle operations, and erasure receipts through signed service commands.
+
+## [0.10.0] - 2026-11-24
+
+### Added
+
+- Added room- and bot-scoped reply evidence protected by a separate operator permission.
+
+## [0.9.0] - 2026-11-24
+
+### Added
+
+- Added bot-scoped personality discovery, state, history, preview, activation, and live streams.
+- Kept operator credentials separate from legacy API keys and signed commands to the personality service.
 
 ## [0.8.4] - 2026-08-14
 

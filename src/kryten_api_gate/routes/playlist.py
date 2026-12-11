@@ -43,15 +43,20 @@ async def add_media(
         )
     except TimeoutError:
         raise HTTPException(status_code=504, detail="Robot command timed out")
-    # Outer envelope: {service, command, success, data}. success=False means the
-    # Robot threw an exception (sender/connector unavailable, etc.).
-    if not result.get("success"):
-        raise HTTPException(
-            status_code=502, detail=result.get("error", "Robot command failed")
-        )
-    # Inner data: {success, uid}. success=False means add_video returned False
-    # (e.g. CyTube not connected) or CyTube rejected the media (queueFail).
-    data = result.get("data", {})
+    # Preserve the legacy direct {success, uid/error} helper result while
+    # accepting the current {service, command, success, data} command envelope.
+    data = result.get("data")
+    if not isinstance(data, dict):
+        data = result
+    else:
+        # Outer envelope: {service, command, success, data}. success=False means
+        # the Robot threw an exception (sender/connector unavailable, etc.).
+        if not result.get("success"):
+            raise HTTPException(
+                status_code=502, detail=result.get("error", "Robot command failed")
+            )
+    # Inner/legacy data: success=False means add_video returned False or CyTube
+    # rejected the media.
     if not data.get("success"):
         # A queueFail carries a structured reason (bad manifest, 302, etc.).
         # Surface it as 422 so callers can distinguish a media rejection from

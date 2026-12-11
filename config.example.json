@@ -7,6 +7,38 @@
   "api_keys": [
     "change-me-to-a-secure-random-token"
   ],
+  "personality_principals": [],
+  "personality_command_subject": "kryten.personality.command",
+  "personality_command_secret_env": "KRYTEN_PERSONALITY_COMMAND_SECRET",
+  "personality_notification_subjects": {},
+  "personality_memory_subjects": {},
+  "personality_memory_secret_env": "KRYTEN_MEMORY_COMMAND_SECRET",
+  "console_discovery": {
+    "enabled": false,
+    "endpoint_id": null,
+    "public_url": null,
+    "capabilities": []
+  },
+  "console_auth": {
+    "enabled": false,
+    "signing_secret_env": "KRYTEN_CONSOLE_SIGNING_SECRET",
+    "trusted_proxies": [],
+    "bots": [],
+    "scopes": [],
+    "max_challenges": 2048,
+    "max_sessions": 4096,
+    "max_rate_limit_keys": 16384,
+    "max_code_attempts": 5,
+    "rate_limit_window_seconds": 300,
+    "otp_request_user_limit": 3,
+    "otp_request_ip_limit": 12,
+    "otp_request_global_limit": 120,
+    "otp_verify_user_limit": 10,
+    "otp_verify_ip_limit": 30,
+    "otp_verify_global_limit": 1000,
+    "rank_cache_seconds": 15.0,
+    "preproof_response_floor_seconds": 4.0
+  },
   "kv_read_only": false,
   "service_name": "kryten-api-gate",
   "log_level": "info",

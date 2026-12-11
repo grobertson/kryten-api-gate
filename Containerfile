@@ -15,13 +15,17 @@ RUN apt-get update \
 
 COPY pyproject.toml uv.lock README.md requirements.lock.txt /tmp/kryten-api-gate/
 COPY src/kryten_api_gate /tmp/kryten-api-gate/src/kryten_api_gate
+COPY .build-wheels/ /tmp/kryten-wheels/
 
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir --require-hashes -r /tmp/kryten-api-gate/requirements.lock.txt \
+    && find /tmp/kryten-wheels -name '*.whl' -exec pip install --no-cache-dir --no-deps {} + \
     && pip install --no-cache-dir --no-deps /tmp/kryten-api-gate
 
 # Fail the build rather than the deploy if the entry point is broken.
-RUN python -c "import kryten_api_gate; print('kryten_api_gate', getattr(kryten_api_gate, '__version__', '?'))"
+RUN python -c "import kryten_api_gate; print('kryten_api_gate', getattr(kryten_api_gate, '__version__', '?'))" \
+    && kryten-console-advertiser --help \
+    && python -c "import zeroconf; print('zeroconf', zeroconf.__version__)"
 
 RUN mkdir -p /etc/kryten/kryten-api-gate /var/lib/kryten/kryten-api-gate \
     && chown -R kryten:kryten /etc/kryten /var/lib/kryten

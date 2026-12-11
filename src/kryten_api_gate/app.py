@@ -1,19 +1,24 @@
 """FastAPI application factory for kryten-api-gate."""
 
-from fastapi import FastAPI
+from collections.abc import Awaitable, Callable
+
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import __version__
 from .config import Config
+from .console_auth import ConsoleAuthService
 from .routes import (
     admin,
     chat,
+    console,
     economy,
     emotes,
     filters,
     kv,
     library,
     moderator_service,
+    personality,
     playback,
     playlist,
     polls,
@@ -30,6 +35,24 @@ def create_app(config: Config | None = None) -> FastAPI:
         description="HTTP REST gateway for the Kryten ecosystem",
     )
 
+    if config is not None:
+        app.state.config = config
+        app.state.console_auth = (
+            ConsoleAuthService.from_config(config)
+            if config.console_auth.enabled
+            else None
+        )
+
+    @app.middleware("http")
+    async def console_responses_are_not_cached(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        response = await call_next(request)
+        if request.url.path.startswith("/api/v1/console/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     if config and config.allowed_origins:
         app.add_middleware(
             CORSMiddleware,
@@ -40,6 +63,7 @@ def create_app(config: Config | None = None) -> FastAPI:
 
     # Public routes (no auth)
     app.include_router(system.public_router, prefix="/api/v1/system", tags=["system"])
+    app.include_router(console.router, prefix="/api/v1/console", tags=["console"])
 
     # Protected routes (require API key)
     app.include_router(system.router, prefix="/api/v1/system", tags=["system"])
@@ -64,5 +88,8 @@ def create_app(config: Config | None = None) -> FastAPI:
     app.include_router(kv.router, prefix="/api/v1/kv", tags=["kv"])
     app.include_router(state.router, prefix="/api/v1/state", tags=["state"])
     app.include_router(economy.router, prefix="/api/v1/economy", tags=["economy"])
+    app.include_router(
+        personality.router, prefix="/api/v1/personality", tags=["personality"]
+    )
 
     return app
