@@ -3,6 +3,10 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-11
+
+- Add separately scoped signed-context library checkout bridge to Webqueue NATS; forward exact-price spending and payment status.
+
 - Add opt-in CyTube private-message OTP authentication and signed 720-hour
   Console sessions. Console callers receive typed live-rank authorization on
   ordinary protected routes, with lifecycle denial, configured personality

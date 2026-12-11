@@ -5,7 +5,7 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from kryten import KrytenClient
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StrictInt
 
 from ..auth import verify_api_key
 from ..config import Config
@@ -185,6 +185,7 @@ async def queue_preview(
 
 
 class QueueSpendRequest(BaseModel):
+    expected_cost_z: StrictInt | None = Field(default=None, ge=0)
     username: str
     duration_sec: int
     tier: str = "queue"
@@ -216,4 +217,20 @@ async def queue_refund(
 ) -> dict:
     return await _economy_request(
         client, config.channel, "spending.queue_refund", body.model_dump()
+    )
+
+
+class QueueSpendStatusRequest(BaseModel):
+    username: str
+    request_id: str
+
+
+@router.post("/queue-spend-status")
+async def queue_spend_status(
+    body: QueueSpendStatusRequest,
+    client: KrytenClient = Depends(get_client),
+    config: Config = Depends(get_config),
+) -> dict:
+    return await _economy_request(
+        client, config.channel, "spending.queue_status", body.model_dump()
     )

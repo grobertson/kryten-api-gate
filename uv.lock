@@ -507,7 +507,7 @@ wheels = [
 
 [[package]]
 name = "kryten-api-gate"
-version = "0.11.0"
+version = "0.12.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
@@ -545,7 +545,7 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "kryten-py"
-version = "0.18.1"
+version = "0.18.2+pilot.checkout"
 source = { directory = "../kryten-py" }
 dependencies = [
     { name = "aiohttp" },

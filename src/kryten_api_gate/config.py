@@ -156,7 +156,16 @@ class ConsoleAuthConfig(BaseModel):
         return values
 
 
+class CheckoutConfig(BaseModel):
+    enabled: bool = False
+    bot: str = "FaxHeadroom"
+    token_env: str = "KRYTEN_CHECKOUT_GATEWAY_TOKEN"
+    signing_secret_env: str = "KRYTEN_CHECKOUT_SIGNING_SECRET"
+
+
 class Config(BaseModel):
+    checkout: CheckoutConfig = Field(default_factory=CheckoutConfig)
+
     """API gate configuration."""
 
     nats_url: str = Field(default="nats://localhost:4222")

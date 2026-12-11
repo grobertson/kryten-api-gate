@@ -11,6 +11,7 @@ from .console_auth import ConsoleAuthService
 from .routes import (
     admin,
     chat,
+    checkout,
     console,
     economy,
     emotes,
@@ -60,6 +61,8 @@ def create_app(config: Config | None = None) -> FastAPI:
             allow_methods=["GET", "POST", "PUT", "DELETE"],
             allow_headers=["Authorization", "Content-Type"],
         )
+
+    app.include_router(checkout.router, prefix="/api/v1/checkout", tags=["checkout"])
 
     # Public routes (no auth)
     app.include_router(system.public_router, prefix="/api/v1/system", tags=["system"])

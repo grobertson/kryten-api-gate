@@ -1427,3 +1427,17 @@ http://<host>:<port>/docs
 ```
 
 ReDoc is at `/redoc`. Both are generated automatically from the route definitions and require no authentication to view.
+
+## Scoped pilot library checkout
+
+`POST /api/v1/checkout/{operation}` takes `{ "arguments": {...} }` and the
+`X-Kryten-Checkout-Context` header. Its bearer token is a separate configured
+checkout credential, not a general API key. Supported operations are
+search_library(query), quote_queue_item(item_token), confirm_queue_quote(code),
+cancel_queue_quote(code), get_queue_request_status(). Unknown fields, mismatched
+signed context and other rooms are rejected. Disabled by default. Routes bridge
+to Webqueue's NATS command subject and never return balances.
+
+Existing `/economy/queue-spend` accepts optional `expected_cost_z`; a mismatch
+rejects before charging. `/economy/queue-spend-status` accepts username/request_id
+and reads the owner-bound payment status using existing general API auth.
